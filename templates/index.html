@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МКБ — Генератор актов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-bg"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">МКБ</div>
+          <div class="brand-sub">Техническая поддержка</div>
+        </div>
+      </div>
+      <div class="topbar-title">
+        <div class="eyebrow">Внутренний инструмент</div>
+        <h1>Генератор актов приема-передачи</h1>
+      </div>
+      <div class="topbar-meta">
+        <div class="meta-pill" id="todayPill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <form id="actForm" novalidate>
+      <div class="layout">
+        <div class="main-col">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">Шаг 1</div>
+                <h2>Документ</h2>
+              </div>
+              <p class="card-hint">Выберите шаблон и заполните реквизиты акта.</p>
+            </div>
+            <div class="grid grid-3">
+              <label class="field">
+                <span>Шаблон акта <em>*</em></span>
+                <select name="template_id" id="templateSelect" required>
+                  <option value="">Загрузка шаблонов...</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Номер акта</span>
+                <input type="text" name="act_number" id="actNumber" placeholder="Напр. 124/ИТ">
+              </label>
+              <label class="field">
+                <span>Дата акта</span>
+                <input type="date" name="act_date" id="actDate">
+              </label>
+              <label class="field">
+                <span>Город</span>
+                <input type="text" name="city" value="Москва">
+              </label>
+              <label class="field">
+                <span>Организация</span>
+                <input type="text" name="org" value='ПАО "МКБ"'>
+              </label>
+              <label class="field">
+                <span>Номер заявки / обращения</span>
+                <input type="text" name="request_number" placeholder="Omnitracker / SD номер">
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">Шаг 2</div>
+                <h2>Стороны</h2>
+              </div>
+              <p class="card-hint">Кто передает и кто принимает оборудование.</p>
+            </div>
+            <div class="two-sides">
+              <div class="side-panel">
+                <div class="side-title">
+                  <span class="side-dot side-dot-red"></span>
+                  Передающая сторона
+                </div>
+                <label class="field"><span>ФИО</span><input type="text" name="issuer_fio" placeholder="Иванов Иван Иванович"></label>
+                <label class="field"><span>Должность</span><input type="text" name="issuer_position" placeholder="Специалист техподдержки"></label>
+                <label class="field"><span>Отдел / подразделение</span><input type="text" name="issuer_dept" placeholder="Отдел технической поддержки"></label>
+              </div>
+              <div class="side-panel">
+                <div class="side-title">
+                  <span class="side-dot"></span>
+                  Принимающая сторона
+                </div>
+                <label class="field"><span>ФИО</span><input type="text" name="recipient_fio" placeholder="Петров Петр Петрович"></label>
+                <label class="field"><span>Должность</span><input type="text" name="recipient_position" placeholder="Ведущий специалист"></label>
+                <label class="field"><span>Отдел / подразделение</span><input type="text" name="recipient_dept" placeholder="Департамент ..."></label>
+                <label class="field"><span>Логин / таб. номер</span><input type="text" name="recipient_login" placeholder="p.petrov / 12345"></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">Шаг 3</div>
+                <h2>Оборудование</h2>
+              </div>
+              <p class="card-hint">Добавьте одну или несколько позиций. Пустые строки не попадут в акт.</p>
+            </div>
+            <div class="table-wrap">
+              <table class="items-table" id="itemsTable">
+                <thead>
+                  <tr>
+                    <th class="col-n">#</th>
+                    <th>Наименование / модель</th>
+                    <th>Серийный номер</th>
+                    <th>Инв. номер</th>
+                    <th class="col-qty">Кол-во</th>
+                    <th>Примечание</th>
+                    <th class="col-act"></th>
+                  </tr>
+                </thead>
+                <tbody id="itemsBody"></tbody>
+              </table>
+            </div>
+            <div class="items-actions">
+              <button type="button" class="btn btn-ghost" id="addItemBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Добавить позицию
+              </button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">Шаг 4</div>
+                <h2>Детали передачи</h2>
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <label class="field field-full">
+                <span>Место передачи</span>
+                <input type="text" name="location" placeholder="Москва, ул. ..., этаж/кабинет">
+              </label>
+              <label class="field field-full">
+                <span>Основание / причина</span>
+                <input type="text" name="reason" placeholder="Выдача оборудования по заявке, замена периферии и т.д.">
+              </label>
+              <label class="field field-full">
+                <span>Комментарий</span>
+                <textarea name="comment" rows="3" placeholder="Дополнительная информация для акта"></textarea>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <aside class="side-col">
+          <div class="card card-sticky">
+            <div class="card-head">
+              <div>
+                <div class="card-kicker">Готово</div>
+                <h2>Сформировать акт</h2>
+              </div>
+            </div>
+            <p class="summary-text">Проверьте данные и нажмите кнопку. Документ DOCX будет создан по выбранному шаблону и сразу скачан.</p>
+            <div class="summary-box" id="summaryBox">
+              <div class="summary-row"><span>Шаблон</span><strong id="sumTemplate">—</strong></div>
+              <div class="summary-row"><span>Акт</span><strong id="sumAct">—</strong></div>
+              <div class="summary-row"><span>Получатель</span><strong id="sumRecipient">—</strong></div>
+              <div class="summary-row"><span>Позиций</span><strong id="sumItems">0</strong></div>
+            </div>
+            <div id="statusArea" class="status-area" aria-live="polite"></div>
+            <button type="submit" class="btn btn-primary" id="generateBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+              Сформировать DOCX
+            </button>
+            <p class="footnote">Сгенерированные файлы также сохраняются в папке <code>output/</code>.</p>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <template id="itemRowTpl">
+    <tr class="item-row">
+      <td class="cell-n"></td>
+      <td><input type="text" data-field="name" placeholder="Монитор Dell P2422H"></td>
+      <td><input type="text" data-field="serial" placeholder="SN..."></td>
+      <td><input type="text" data-field="inventory" placeholder="ИНВ..."></td>
+      <td><input type="text" data-field="qty" value="1" class="input-qty"></td>
+      <td><input type="text" data-field="note" placeholder="Состояние / комплект"></td>
+      <td class="cell-act"><button type="button" class="icon-btn remove-row" title="Удалить строку" aria-label="Удалить строку"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></td>
+    </tr>
+  </template>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Личный профиль сотрудника создаётся при первом запуске
+config.json
+
+# Сгенерированные акты
+output/
+*.docx
+!docx_templates/*.docx
+
+# Служебные файлы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
